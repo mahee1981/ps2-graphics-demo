@@ -1,6 +1,7 @@
 #ifndef BASE_LIGHT_HPP
 #define BASE_LIGHT_HPP
 
+#include "VU0Math/mat4.hpp"
 #include "VU0Math/vec4.hpp"
 #include "packet2_types.h"
 
@@ -80,6 +81,12 @@ class BaseLight
     {
         return packetInformation;
     }
+
+    // Technically not const, but who cares
+    void TransformToModelSpace(const ps2math::Mat4 &modelRotationMatrixInverse) const;
+
+    
+
 };
 } // namespace Light
 

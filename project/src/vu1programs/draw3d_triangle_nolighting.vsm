@@ -1,0 +1,96 @@
+;-------------------------
+;-------------------------
+;-----VCL CODE------------
+;-------------------------
+;-------------------------
+; =================================================
+; flowMon::Emit() vcl 1.4beta7 produced this code:
+		.vu
+		.align 4
+		.global	Draw3DTriNoLighting_CodeStart
+		.global	Draw3DTriNoLighting_CodeEnd
+Draw3DTriNoLighting_CodeStart:
+setup:
+; _LNOPT_w=[ normal2 ] 8 [8 0] 8   [setup]
+         NOP                                                        lq            VF01,0(VI00)                        
+         NOP                                                        lq            VF02,1(VI00)                        
+         NOP                                                        lq            VF03,2(VI00)                        
+         NOP                                                        lq            VF04,3(VI00)                        
+         NOP                                                        lq.xyz        VF05,4(VI00)                        
+         NOP                                                        lq            VF06,5(VI00)                        
+         NOP                                                        lq            VF07,12(VI00)                       
+         NOP                                                        fcset         0                                   
+begin:
+; _LNOPT_w=[ normal2 ] 13 [13 0] 13   [begin]
+         NOP                                                        xtop          VI02                                
+         NOP                                                        ilw.w         VI07,0(VI02)                        
+         NOP                                                        iaddiu        VI03,VI02,0x00000003                
+         NOP                                                        lq            VF09,2(VI02)                        
+         NOP                                                        lq            VF08,1(VI02)                        
+         NOP                                                        iadd          VI04,VI03,VI07                      
+         NOP                                                        iadd          VI04,VI04,VI07                      
+         NOP                                                        iadd          VI06,VI04,VI07                      
+         NOP                                                        sqi           VF07,(VI06++)                       
+         NOP                                                        sqi           VF09,(VI06++)                       
+         NOP                                                        iadd          VI05,VI04,VI07                      
+         NOP                                                        sqi           VF08,(VI06++)                       
+         NOP                                                        iadd          VI07,VI02,VI07                      
+loop:
+; _LNOPT_w=[ normal2 ] 38 [32 32] 45   [loop]
+         max           VF08,VF06,VF06                               lq            VF11,0(VI03)                        
+         mulax         ACC,VF01,VF11x                               NOP                                                      ;	STALL_LATENCY ?3
+         madday        ACC,VF02,VF11y                               NOP                                               
+         maddaz        ACC,VF03,VF11z                               NOP                                               
+         maddw         VF11,VF04,VF11w                              lq            VF10,1(VI03)                        
+         mulax         ACC,VF01,VF10x                               div           Q,VF00w,VF11w                              ;	STALL_LATENCY ?3
+         madday        ACC,VF02,VF10y                               lq            VF09,2(VI03)                        
+         maddaz        ACC,VF03,VF10z                               NOP                                               
+         maddw         VF10,VF04,VF10w                              NOP                                               
+         mulax         ACC,VF01,VF09x                               NOP                                                      ;	STALL_LATENCY ?1
+         madday        ACC,VF02,VF09y                               NOP                                               
+         maddaz        ACC,VF03,VF09z                               div           Q,VF00w,VF10w                       
+         maddw         VF09,VF04,VF09w                              lq            VF13,0(VI04)                        
+         mulq.xyz      VF12,VF11,Q                                  NOP                                               
+         clipw.xyz     VF11xyz,VF11w                                NOP                                               
+         mulaw.xyz     ACC,VF05,VF00w                               NOP                                               
+         mulq          VF14,VF13,Q                                  isubiu        VI07,VI07,3                         
+         madd.xyz      VF12,VF12,VF05                               iaddiu        VI03,VI03,0x00000003                
+         clipw.xyz     VF10xyz,VF10w                                div           Q,VF00w,VF09w                       
+         clipw.xyz     VF09xyz,VF09w                                iaddiu        VI04,VI04,0x00000003                
+         ftoi0         VF08,VF08                                    lq            VF13,-2(VI04)                       
+         ftoi4.xyz     VF12,VF12                                    iaddiu        VI06,VI06,0x00000009                
+         mulq.xyz      VF10,VF10,Q                                  lq            VF11,-1(VI04)                       
+         mulaw.xyz     ACC,VF05,VF00w                               sq            VF14,-9(VI06)                       
+         mulq          VF13,VF13,Q                                  fcand         VI01,262143                         
+         mulq.xyz      VF12,VF09,Q                                  sq.xyz        VF12,-7(VI06)                       
+         madd.xyz      VF10,VF10,VF05                               iaddiu        VI01,VI01,0x00007fff                
+         mulaw.xyz     ACC,VF05,VF00w                               isw.w         VI01,-7(VI06)                       
+         mulq          VF09,VF11,Q                                  isw.w         VI01,-4(VI06)                       
+         madd.xyz      VF11,VF12,VF05                               isw.w         VI01,-1(VI06)                       
+         NOP                                                        sq            VF13,-6(VI06)                       
+         ftoi4.xyz     VF10,VF10                                    sq            VF08,-8(VI06)                       
+         NOP                                                        sq            VF08,-5(VI06)                       
+         ftoi4.xyz     VF11,VF11                                    sq            VF08,-2(VI06)                       
+         NOP                                                        sq            VF09,-3(VI06)                       
+         NOP                                                        sq.xyz        VF10,-4(VI06)                       
+         NOP                                                        ibne          VI07,VI02,loop                      
+         NOP                                                        sq.xyz        VF11,-1(VI06)                       
+; _LNOPT_w=[ normal2 ] 1 [1 0] 1   [loopend]
+         NOP                                                        xgkick        VI05                                
+; _LNOPT_w=[ normal2 ] 2 [0 0] 2   [__v_src_vu1programs_draw3d_triangle_nolighting_vsm_pp_10]
+         NOP[E]                                                     NOP                                               
+         NOP                                                        NOP                                               
+; _LNOPT_w=[ normal2 ] 2 [2 0] 2   [__v_src_vu1programs_draw3d_triangle_nolighting_vsm_pp_11]
+         NOP                                                        b             begin                               
+         NOP                                                        NOP                                               
+		.align 4
+Draw3DTriNoLighting_CodeEnd:
+;	iCount=64
+; register stats:
+;   8 VU User integer
+;  15 VU User floating point
+;-------------------------
+;-------------------------
+;-------------------------
+;-------------------------
+;-------------------------

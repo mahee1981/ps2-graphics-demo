@@ -43,7 +43,7 @@ class SinglePass
         return vramTextures;
     }
 
-    inline std::vector<std::reference_wrapper<const Model>> GetModelsInPass() const
+    inline const std::vector<std::reference_wrapper<const Model>> &GetModelsInPass() const
     {
         return models;
     }

@@ -39,6 +39,11 @@ class Model
         return _worldMatrix;
     }
 
+    inline const ps2math::Mat4 &GetLocalLightMatrix() const
+    {
+        return _rotationMatrixInverse;
+    }
+
     inline const std::vector<MaterialMesh> &GetMeshList() const
     {
         return meshList;
@@ -68,6 +73,7 @@ class Model
 
   private:
     ps2math::Mat4 _worldMatrix;                // 64 bytes
+    ps2math::Mat4 _rotationMatrixInverse;
     Components::Transform _transformComponent; // 32 bytes
     using NumberOfVertices = std::size_t;
     using MaterialIndex = int;

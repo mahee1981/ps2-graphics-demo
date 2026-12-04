@@ -16,13 +16,12 @@
 ;not used
 #define LightColor       12
 #define GifTagAd         12
-#define GifTexSelect     13
-#define CameraPos        14
+#define CameraPos        13
 
 
 .syntax new
 .vu
-.name VU1Draw3DTriStripV2
+.name Draw3DTriDiffuse
 .init_vf_all
 .init_vi_all
 
@@ -53,12 +52,9 @@ setup:
     lq          lightIntensitiesVec, LightIntensities(vi00) ; load the ambient, diffuse and specular intensity
 
     lq          gifAdTag,          GifTagAd(vi00)           ; load gif tag for selecting the texture;
-    lq          tex0Config,        GifTexSelect(vi00)       ; load gif tag for selecting the texture;
 
-    fcset       0x000000                                     ; VCL won't let us use CLIP without first zeroing
+    fcset       0x000000                                    ; VCL won't let us use CLIP without first zeroing
                                                             ; the clip flags
-    iaddiu      dontDraw,          vi00,            1       ; used for backface culling, a constant that
-    iaddiu      dontDraw,          dontDraw, 0x7FFF         ; ignores the triangle and cuts it from being drawn
 
     ;////////////////////////////////////////////////////////////
     ;// --- Load data from EE packet ---
@@ -68,8 +64,10 @@ begin:
     xtop        iBase
 
     lq          primTag,           1(iBase)                  ; GIF tag - tell GS how much data we will send
+    lq.xyz      colorDiff,         0(iBase)
+    lq          tex0Config,        2(iBase)                 ; load gif tag for selecting the texture;
 
-    iaddiu      vertexData,        iBase,            2      ; pointer to vertex data
+    iaddiu      vertexData,        iBase,            3      ; pointer to vertex data
     ilw.w       vertCount,         0(iBase)                 ; load vert count from scale vector
     iadd        normalData,        vertexData, vertCount    ; pointer to normal data
     iadd        stqData,           normalData,   vertCount  ; pointer to stq
@@ -87,119 +85,87 @@ begin:
 
 
     ;////////////////////////////////////////////////////////////
-    ;// --- Triangle loop: TWO triangles (6 vertices) per iteration ---
-    ;// vertCount must be a multiple of 6.
+    ;// --- Triangle loop ---
     ;////////////////////////////////////////////////////////////
     iadd        vertexCounter,     iBase,        vertCount  ; loop vertCount times
 loop:
 
-    ; ---- triangle A: vertices 0..2, triangle B: vertices 3..5 ----
     lq          baseVertex0,       0(vertexData)             ; load the vertex position data
-    lq          baseVertex1,       1(vertexData)
-    lq          baseVertex2,       2(vertexData)
-    lq          baseVertex3,       3(vertexData)
-    lq          baseVertex4,       4(vertexData)
-    lq          baseVertex5,       5(vertexData)
+    lq          baseVertex1,       1(vertexData)             ; load the vertex position data
+    lq          baseVertex2,       2(vertexData)             ; load the vertex position data
     lq          Stq0,              0(stqData)                ; load the texture coordinate data
-    lq          Stq1,              1(stqData)
-    lq          Stq2,              2(stqData)
-    lq          Stq3,              3(stqData)
-    lq          Stq4,              4(stqData)
-    lq          Stq5,              5(stqData)
+    lq          Stq1,              1(stqData)                ; load the texture coordinate data
+    lq          Stq2,              2(stqData)                ; load the texture coordinate data
 
     ;////////////////////////////////////////////////////////////
-    ;// --- Vertex Operations (both triangles in one basic block,
-    ;//     so VCL can interleave them) ---
+    ;// --- Vertex Operations ---
     ;////////////////////////////////////////////////////////////
 
     MatrixMultiplyVertex{ vertex0, matrixMvp, baseVertex0 }
     MatrixMultiplyVertex{ vertex1, matrixMvp, baseVertex1 }
     MatrixMultiplyVertex{ vertex2, matrixMvp, baseVertex2 }
-    MatrixMultiplyVertex{ vertex3, matrixMvp, baseVertex3 }
-    MatrixMultiplyVertex{ vertex4, matrixMvp, baseVertex4 }
-    MatrixMultiplyVertex{ vertex5, matrixMvp, baseVertex5 }
+                                                             ; macro from vcl_macros.i, preprocessed using vclpp
+                                                             ; vclpp is very moody, and pay attention to spaces
+                                                             ; before braces both in invocation and include files
+    
+    clipw.xyz   vertex0,           vertex0
+    clipw.xyz   vertex1,           vertex1
+    clipw.xyz   vertex2,           vertex2
+    fcand       VI01,              0x3FFFF
+    iaddiu      iADC,              VI01,        0x7FFF
+    isw.w       iADC,              2(destAddress)
+    isw.w       iADC,              2+3(destAddress)
+    isw.w       iADC,              2+6(destAddress)
 
-    ; clip flags must be shifted in vertex by vertex, so keep this order
-    ClipVertex{ vertex0, destAddress, 2,    iADC }
-    ClipVertex{ vertex1, destAddress, 2+3,  iADC }
-    ClipVertex{ vertex2, destAddress, 2+6,  iADC }
-    ClipVertex{ vertex3, destAddress, 2+9,  iADC }
-    ClipVertex{ vertex4, destAddress, 2+12, iADC }
-    ClipVertex{ vertex5, destAddress, 2+15, iADC }
 
     PerformPerspectiveDivision{ vertex0, viewPortTransform, Stq0, Stq0 }
     PerformPerspectiveDivision{ vertex1, viewPortTransform, Stq1, Stq1 }
     PerformPerspectiveDivision{ vertex2, viewPortTransform, Stq2, Stq2 }
-    PerformPerspectiveDivision{ vertex3, viewPortTransform, Stq3, Stq3 }
-    PerformPerspectiveDivision{ vertex4, viewPortTransform, Stq4, Stq4 }
-    PerformPerspectiveDivision{ vertex5, viewPortTransform, Stq5, Stq5 }
-
-    ClipSpaceBackfaceCulling{ vertex0, vertex1, vertex2, intRes0 }
-    ClipSpaceBackfaceCulling{ vertex3, vertex4, vertex5, intRes1 }
 
     ftoi4.xyz   vertex0,            vertex0                  ; convert x and y to 12:4 fixed point format
-    ftoi4.xyz   vertex1,            vertex1
-    ftoi4.xyz   vertex2,            vertex2
-    ftoi4.xyz   vertex3,            vertex3
-    ftoi4.xyz   vertex4,            vertex4
-    ftoi4.xyz   vertex5,            vertex5
+    ftoi4.xyz   vertex1,            vertex1                  ; convert x and y to 12:4 fixed point format
+    ftoi4.xyz   vertex2,            vertex2                  ; convert x and y to 12:4 fixed point format
 
     sq.xyz      vertex0,            2(destAddress)           ; XYZ2
-    sq.xyz      vertex1,            2+3(destAddress)
-    sq.xyz      vertex2,            2+6(destAddress)
-    sq.xyz      vertex3,            2+9(destAddress)
-    sq.xyz      vertex4,            2+12(destAddress)
-    sq.xyz      vertex5,            2+15(destAddress)
+    sq.xyz      vertex1,            2+3(destAddress)         ; XYZ2
+    sq.xyz      vertex2,            2+6(destAddress)         ; XYZ2
 
     sq          Stq0,               0(destAddress)           ; STQ
-    sq          Stq1,               0+3(destAddress)
-    sq          Stq2,               0+6(destAddress)
-    sq          Stq3,               0+9(destAddress)
-    sq          Stq4,               0+12(destAddress)
-    sq          Stq5,               0+15(destAddress)
+    sq          Stq1,               0+3(destAddress)         ; STQ
+    sq          Stq2,               0+6(destAddress)         ; STQ
 
     ;////////////////////////////////////////////////////////////
-    ;// --- Per-triangle epilogues (tiny; same behaviour as before) ---
-    ;////////////////////////////////////////////////////////////
 
-    ; ---- triangle A ----
-    ibgtz       intRes0,            culledA
-    move        FinalCol0,          rgba
-    ftoi0       FinalCol0,          FinalCol0
-    b           storeA
-culledA:
-    isw.w       dontDraw,           2(destAddress)
-    isw.w       dontDraw,           2+3(destAddress)
-    isw.w       dontDraw,           2+6(destAddress)
-    move        FinalCol0,          vf00
-storeA:
-    sq          FinalCol0,          1(destAddress)           ; RGBA ; q is grabbed from stq
-    sq          FinalCol0,          1+3(destAddress)
-    sq          FinalCol0,          1+6(destAddress)
+    lq          normal0,            0(normalData)
+    lq          normal1,            1(normalData)
+    lq          normal2,            2(normalData)
 
-    ; ---- triangle B ----
-    ibgtz       intRes1,            culledB
-    move        FinalCol1,          rgba
-    ftoi0       FinalCol1,          FinalCol1
-    b           storeB
-culledB:
-    isw.w       dontDraw,           2+9(destAddress)
-    isw.w       dontDraw,           2+12(destAddress)
-    isw.w       dontDraw,           2+15(destAddress)
-    move        FinalCol1,          vf00
-storeB:
-    sq          FinalCol1,          1+9(destAddress)         ; RGBA ; q is grabbed from stq
-    sq          FinalCol1,          1+12(destAddress)
-    sq          FinalCol1,          1+15(destAddress)
 
     ;////////////////////////////////////////////////////////////
-    ;// --- Advance pointers by two triangles ---
+    ;// --- Calculate lighting (ambient + diffuse) ---
     ;////////////////////////////////////////////////////////////
-    iaddiu      vertexData,        vertexData,       6        ; 6 vertices
-    iaddiu      stqData,           stqData,          6        ; 6 stq
-    iaddiu      destAddress,       destAddress,      18       ; 6 vertices * 3 qwords
 
-    iaddi       vertexCounter,     vertexCounter,   -6        ; decrement the loop counter
+    CalculateLightingDiffuseLocal{ FinalCol0, normal0, baseVertex0, lightIntensitiesVec, rgba, toLight }
+
+    CalculateLightingDiffuseLocal{ FinalCol1, normal1, baseVertex1, lightIntensitiesVec, rgba, toLight }
+
+    CalculateLightingDiffuseLocal{ FinalCol2, normal2, baseVertex2, lightIntensitiesVec, rgba, toLight }
+
+    ;////////////////////////////////////////////////////////////
+    ;// --- Store triangle to output buffer ---
+    ;////////////////////////////////////////////////////////////
+storeNkick:
+    sq          FinalCol0,         1(destAddress)             ; RGBA ; q is grabbed from stq
+    sq          FinalCol1,         1+3(destAddress)           ; RGBA ; q is grabbed from stq
+    sq          FinalCol2,         1+6(destAddress)           ; RGBA ; q is grabbed from stq
+
+
+    iaddiu      vertexData,        vertexData,       3        ; move the vertex data pointer by one
+    iaddiu      stqData,           stqData,          3        ; move the texture data pointer by one
+    iaddiu      normalData,        normalData,       3        ; move the texture data pointer by one
+    iaddiu      destAddress,       destAddress,      9        ;  move the output buffer address by 3
+
+    iaddi       vertexCounter,     vertexCounter,   -3	       ; decrement the loop counter
     ibne        vertexCounter,     iBase,            loop     ; and repeat if needed
 
 loopend:

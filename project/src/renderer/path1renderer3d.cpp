@@ -124,7 +124,7 @@ void Path1Renderer3D::DoRenderFrame(const std::vector<Model> &models,
 
     for (u32 passCnt = 0; passCnt < passManager.GetPassCount(); ++passCnt)
     {
-        SinglePass currentPass = passManager.GetCurrentPass();
+        const SinglePass &currentPass = passManager.GetCurrentPass();
         // currentPass.DumpPassInfo();
         // TODO: maybe this isn't the best place to wait for the draw_finish
         passManager.WaitFence();
@@ -133,6 +133,7 @@ void Path1Renderer3D::DoRenderFrame(const std::vector<Model> &models,
         {
             ps2math::Mat4 modelMatrix = model.GetWorldMatrix();
             ps2math::Mat4 mvp = model.GetWorldMatrix() * viewProjMat;
+            mainLight.TransformToModelSpace(model.GetLocalLightMatrix());
             // TODO: move texture out of model and look up per material
             const u64 modelTextureBindData = currentPass.GetModelTextureBindSettings(model);
             SendDynamicModelData(mvp, modelMatrix, mainLight, cameraPos);
@@ -195,7 +196,7 @@ void Path1Renderer3D::SendPacketAndChangeContext(packet2_t *currentVifPacket)
     packet2_utils_vu_add_end_tag(currentVifPacket);
     dma_channel_wait(DMA_CHANNEL_VIF1, 0);
     dma_channel_wait(DMA_CHANNEL_GIF, 0);
-    dma_channel_send_packet2(currentVifPacket, DMA_CHANNEL_VIF1, 1);
+    dma_channel_send_packet2(currentVifPacket, DMA_CHANNEL_VIF1, 0);
     // Switch packet, so we can proceed during DMA transfer
     context = !context;
 }

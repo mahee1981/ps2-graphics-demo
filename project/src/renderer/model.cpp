@@ -1,5 +1,6 @@
 #include <algorithm>
 
+#include "VU0Math/mat4.hpp"
 #include "logging/log.hpp"
 #include "renderer/mesh.hpp"
 #include "renderer/model.hpp"
@@ -17,20 +18,22 @@ Model::Model(const ps2math::Vec4 &position) : _transformComponent(position), id(
 
 void Model::Update()
 {
-    ps2math::Mat4 work;
+    ps2math::Mat4 rotationMatrix;
+    // TODO: precompute the angle in radians anyway
+    rotationMatrix = ps2math::Mat4::rotateX(rotationMatrix, Utils::ToRadians(_transformComponent.GetAngleX()));
+    rotationMatrix = ps2math::Mat4::rotateY(rotationMatrix, Utils::ToRadians(_transformComponent.GetAngleY()));
+    rotationMatrix = ps2math::Mat4::rotateZ(rotationMatrix, Utils::ToRadians(_transformComponent.GetAngleZ()));
 
+    ps2math::Mat4 work;
     float scaleFactor = _transformComponent.GetScaleFactor();
     work = ps2math::Mat4::scale(work, ps2math::Vec4{scaleFactor, scaleFactor, scaleFactor, 1.0f});
-
-    work = ps2math::Mat4::rotateX(work, Utils::ToRadians(_transformComponent.GetAngleX()));
-
-    work = ps2math::Mat4::rotateY(work, Utils::ToRadians(_transformComponent.GetAngleY()));
-
-    work = ps2math::Mat4::rotateZ(work, Utils::ToRadians(_transformComponent.GetAngleZ()));
-
+    work = work * rotationMatrix;
     work = ps2math::Mat4::translate(work, _transformComponent.GetTranslate());
 
     _worldMatrix = work;
+
+    _rotationMatrixInverse = rotationMatrix.Transpose();
+
 }
 
 // TODO: Move to a system maybe?

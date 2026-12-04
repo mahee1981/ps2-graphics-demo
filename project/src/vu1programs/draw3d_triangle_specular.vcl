@@ -22,7 +22,7 @@
 
 .syntax new
 .vu
-.name VU1Draw3DTriDiffuse
+.name Draw3DTriSpecular
 .init_vf_all
 .init_vi_all
 
@@ -148,11 +148,11 @@ loop:
 
     lq          cameraPos,          CameraPos(vi00)          ; load camera position
 
-    CalculateLightingDiffuse{ FinalCol0, normal0, baseVertex0, lightIntensitiesVec, rgba, toLight }
+    CalculateLightingSpecular{ FinalCol0, normal0, baseVertex0, cameraPos, matrixModel, lightIntensitiesVec, rgba, toLight }
 
-    CalculateLightingDiffuse{ FinalCol1, normal1, baseVertex1, lightIntensitiesVec, rgba, toLight }
+    CalculateLightingSpecular{ FinalCol1, normal1, baseVertex1, cameraPos, matrixModel, lightIntensitiesVec, rgba, toLight }
 
-    CalculateLightingDiffuse{ FinalCol2, normal2, baseVertex2, lightIntensitiesVec, rgba, toLight }
+    CalculateLightingSpecular{ FinalCol2, normal2, baseVertex2, cameraPos, matrixModel, lightIntensitiesVec, rgba, toLight }
 
     b           storeNkick
     ;////////////////////////////////////////////////////////////

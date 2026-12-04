@@ -30,8 +30,8 @@ using namespace Renderer;
 constexpr int width = 640;
 constexpr int height = 448;
 
-extern u32 VU1Draw3DTriStrip_CodeStart __attribute__((section(".vudata")));
-extern u32 VU1Draw3DTriStrip_CodeEnd __attribute__((section(".vudata")));
+extern u32 Draw3DTriDiffuse_CodeStart __attribute__((section(".vudata")));
+extern u32 Draw3DTriDiffuse_CodeEnd __attribute__((section(".vudata")));
 
 Camera SetupCamera()
 {
@@ -50,16 +50,6 @@ void render()
     dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
     dma_channel_fast_waits(DMA_CHANNEL_GIF);
 
-    LOG_INFO("Size of std::vector<MaterialMesh> ->  ") << sizeof(std::vector<MaterialMesh>);
-    LOG_INFO("Size of std::vector<std::shared_ptr<graphics::Texture>> ->  ")
-        << sizeof(std::vector<std::shared_ptr<graphics::Texture>>);
-    LOG_INFO("Size of Mat4 ->  ") << sizeof(ps2math::Mat4);              // need to align
-    LOG_INFO("Size of Transform ->  ") << sizeof(Components::Transform); // need to align
-    LOG_INFO("Size of std::unordered_map<MaterialIndex, NumberOfVertices> ->")
-        << sizeof(std::unordered_map<int, std::size_t>); // need to align
-
-    LOG_INFO("Starting to init GS and draw environment");
-
     GS::Config::DrawingEnvironment drawEnv(width, height, GS::Config::BufferingConfig::DOUBLE_BUFFER);
 
     drawEnv.Initialize();
@@ -72,7 +62,7 @@ void render()
         LOG_INFO("Detected path 1 renderer");
         dma_channel_initialize(DMA_CHANNEL_VIF1, NULL, 0);
         dma_channel_fast_waits(DMA_CHANNEL_VIF1);
-        path1Renderer->UploadVU1MicroProgram(&VU1Draw3DTriStrip_CodeStart, &VU1Draw3DTriStrip_CodeEnd);
+        path1Renderer->UploadVU1MicroProgram(&Draw3DTriDiffuse_CodeStart, &Draw3DTriDiffuse_CodeEnd);
         path1Renderer->SetDoubleBufferSettings();
     }
 
@@ -83,7 +73,7 @@ void render()
     drawEnv.ClearScreen();
 
     std::vector<std::string> texturePaths{"BLANK_TEX.PNG",
-                                          "CAT/TEX_CAT.PNG",
+                                          "HIDEFCAT/Cat_diffuse.jpg",
                                           "AIRPLANE/AIRPLANE_TEX2.PNG",
                                           "AIRPLANE/AIRPLANE_TEX.PNG",
                                           "brick_wall_128.png"};
@@ -114,7 +104,7 @@ void render()
     modelList.emplace_back(Model{ps2math::Vec4{60.0f, -32.0f, -70.0f, 1.0f}});
     modelList.emplace_back(Model{ps2math::Vec4{0.0f, -62.0f, -70.0f, 1.0f}});
 
-    modelList[0].LoadModel("CAT/MESH_CAT.OBJ");
+    modelList[0].LoadModel("HIDEFCAT/CAT.obj");
     modelList[0].GetTransformComponent().RotateXBy(90);
     modelList[0].AddTexture(bigCatTex);
 
@@ -142,7 +132,7 @@ void render()
     mainLight.SetColor(1.0f, 1.0f, 1.0f);
     mainLight.SetDirection(1.0f, 0.0f, 0.0f);
     mainLight.SetAmbientIntensity(0.3f);
-    mainLight.SetDiffuseIntensity(0.2f);
+    mainLight.SetDiffuseIntensity(0.6f);
     mainLight.SetSpecularIntensity(0.5f);
 
     Deltawatch deltaWatch;

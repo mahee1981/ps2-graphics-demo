@@ -7,9 +7,9 @@
 ; flowMon::Emit() vcl 1.4beta7 produced this code:
 		.vu
 		.align 4
-		.global	VU1Draw3DTriangle_CodeStart
-		.global	VU1Draw3DTriangle_CodeEnd
-VU1Draw3DTriangle_CodeStart:
+		.global	Draw3DTriSpecular_CodeStart
+		.global	Draw3DTriSpecular_CodeEnd
+Draw3DTriSpecular_CodeStart:
 setup:
 ; _LNOPT_w=[ normal2 ] 17 [17 0] 17   [setup]
          NOP                                                        lq            VF01,0(VI00)                        
@@ -90,7 +90,7 @@ loop:
          NOP                                                        NOP                                               
          NOP                                                        ibgtz         VI01,culled                         
          NOP                                                        sq.xyz        VF21,8(VI08)                        
-; _LNOPT_w=[ another ] 136 [135 0] 201   [__v_src_vu1programs_draw3d_triangle_vsm_pp_7]
+; _LNOPT_w=[ another ] 136 [135 0] 201   [__v_src_vu1programs_draw3d_triangle_specular_vsm_pp_7]
          mulax.xyz     ACC,VF07,VF16x                               lq            VF21,1(VI05)                        
          madday.xyz    ACC,VF08,VF16y                               NOP                                               
          maddaz.xyz    ACC,VF09,VF16z                               NOP                                               
@@ -245,14 +245,14 @@ storeNkick:
          NOP                                                        iaddiu        VI08,VI08,0x00000009                
 ; _LNOPT_w=[ normal2 ] 1 [1 0] 1   [loopend]
          NOP                                                        xgkick        VI07                                
-; _LNOPT_w=[ normal2 ] 2 [0 0] 2   [__v_src_vu1programs_draw3d_triangle_vsm_pp_12]
+; _LNOPT_w=[ normal2 ] 2 [0 0] 2   [__v_src_vu1programs_draw3d_triangle_specular_vsm_pp_12]
          NOP[E]                                                     NOP                                               
          NOP                                                        NOP                                               
-; _LNOPT_w=[ normal2 ] 2 [2 0] 2   [__v_src_vu1programs_draw3d_triangle_vsm_pp_13]
+; _LNOPT_w=[ normal2 ] 2 [2 0] 2   [__v_src_vu1programs_draw3d_triangle_specular_vsm_pp_13]
          NOP                                                        b             begin                               
          NOP                                                        NOP                                               
 		.align 4
-VU1Draw3DTriangle_CodeEnd:
+Draw3DTriSpecular_CodeEnd:
 ;	iCount=227
 ; register stats:
 ;  10 VU User integer
